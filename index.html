@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bloom 2027</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Bloom"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A personal dream and habit tracker for 2027. Log each day, watch a flower bloom every two weeks, see analysis and journey, and unlock your own rewards.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Manrope:wght@400;700&family=DM+Serif+Display&family=Karla:wght@400;700&family=Shippori+Mincho:wght@500;700&family=Nunito+Sans:wght@400;700&family=Italiana&family=Quicksand:wght@500;700&family=Parisienne&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -69,10 +71,8 @@ body,nav button{font-family:var(--bf,Jost),sans-serif}h1,.script{font-family:var
 #book h1{display:block;background:none;border:0;box-shadow:none;padding:0;font-size:64px}
 </style></head><body><nav id="nav"></nav><div id="deco" aria-hidden="true"></div><div id="toast" role="status"></div><main id="app">Opening your garden…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
-// Paste your two Supabase values between the quotes
-const SUPABASE_URL='https://vecxfbcetugwibqjbudn.supabase.co';
-const SUPABASE_KEY='sb_publishable_0xVet4X2WaGdZT9emP3IrQ_ZlWzxEK3';
 // id,area,name,step,maxPerDay,weekly F,I,★, Q1..Q4 plan per week, pausesOnPeriod
 const G=[];
 const MS=[];
@@ -129,7 +129,7 @@ function cadence(g){const id=g[0];if(DAYS.includes(id))return'Daily';const mo=id
 function year(){const a=Date.UTC(2027,0,1),n=Date.parse(today),pre=n<a,p=Math.max(0,Math.min(100,Math.round((n-a)/DAY/365*100))),left=pre?Math.round((a-n)/DAY):Math.max(0,365-Math.floor((n-a)/DAY));return{p,t:pre?`${left} days until 2027 begins`:`${left} days left in 2027`,d:dates().length}}
 function sample(){const x={cfg:cfg()};for(let i=29;i>=0;i--){const k=addDays(today,-i),m='m'+k.slice(0,7),v={};G.forEach((g,j)=>{const n=(i*7+j*5+i*j)%5;if(n&&n<4){v[g[0]]=VAL[g[0]]?VAL[g[0]][n-1]:1;v['l:'+g[0]]=n}});(x[m]||={d:{}}).d[k]=v}return x}
 function preview(){if(dates().length)return insights();const keep=S;S=sample();const h=insights();S=keep;return'<div class="note"><b>Example only.</b> This is made-up data showing what you’ll see. It disappears when you log.</div>'+h}
-function cover(){if(!document.createElement)return;const y=year(),l=lookNow(),e=document.createElement('div');e.id='book';e.innerHTML=`<div class="page"><small>Volume 2027</small><h1 class="script">Bloom</h1><svg viewBox="-60 -60 120 120" width="190">${[0,1,2,3,4,5,6,7].map(i=>`<g class="pt" style="animation-delay:${i*.16}s">${shape(l,Math.cos(i*.785)*38,Math.sin(i*.785)*38,11,'var(--acc)')}</g>`).join('')}<g class="pt" style="animation-delay:1.3s">${shape(l,0,0,24,'var(--acc)')}</g></svg><p class="q">“${QA[Math.floor(Date.parse(today)/DAY)%19]}”</p><div class="bar"><i style="width:${y.p}%"></i></div><p>${y.p}% of 2027 · ${y.t}<br>${y.d} days you showed up</p><small>Tap to open</small></div>`;const go=()=>{e.classList.add('open');setTimeout(()=>e.remove(),1100)};e.onclick=go;setTimeout(go,4500);document.body.append(e)}
+function cover(){if(!document.createElement||document.getElementById('book'))return;const y=year(),l=lookNow(),e=document.createElement('div');e.id='book';e.innerHTML=`<div class="page"><small>Volume 2027</small><h1 class="script">Bloom</h1><svg viewBox="-60 -60 120 120" width="190">${[0,1,2,3,4,5,6,7].map(i=>`<g class="pt" style="animation-delay:${i*.16}s">${shape(l,Math.cos(i*.785)*38,Math.sin(i*.785)*38,11,'var(--acc)')}</g>`).join('')}<g class="pt" style="animation-delay:1.3s">${shape(l,0,0,24,'var(--acc)')}</g></svg><p class="q">“${QA[Math.floor(Date.parse(today)/DAY)%19]}”</p><div class="bar"><i style="width:${y.p}%"></i></div><p>${y.p}% of 2027 · ${y.t}<br>${y.d} days you showed up</p><small>Tap to open</small></div>`;const go=()=>{e.classList.add('open');setTimeout(()=>e.remove(),1100)};e.onclick=go;setTimeout(go,4500);document.body.append(e)}
 function todayTab(r,d){const n=Math.floor(Date.parse(today)/DAY),k=qOf(r),sp=spots(k);let h=`<div class="q">“${QA[n%19]} ${QB[n%23]}”</div>
 <div class="chips mid"><button class="${view=='day'?'on':''}" data-view="day">Day</button><button class="${view=='week'?'on':''}" data-view="week">Week</button></div>
 <div class="chips mid"><button data-day="${addDays(date,view=='day'?-1:-7)}" aria-label="Earlier">‹</button><input type="date" id="date" value="${date}" aria-label="Date"><button data-day="${addDays(date,view=='day'?1:7)}" aria-label="Later">›</button><button data-day="${today}">Today</button></div>`;
@@ -212,7 +212,7 @@ let sb=null,uid=null;
 function start(){nav.innerHTML='';app.innerHTML='<h1>Bloom</h1>'+(msg?`<div class="note">${msg}</div>`:'')+(sb&&!uid?'<div class="note">Sign in<div class="det"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="pm" data-login="1">Enter</button></div></div>':'<div class="note">First time: choose your private goals file (bloom-private.json).<br><input type="file" id="seedfile" accept=".json"></div>')}
 function draw(){hydrate();if(!G.length||sb&&!uid)return start();const r=rOf(date),k=qOf(r),now=round(r),d=get(date),look=lookNow();document.documentElement.dataset.look=look;if(deco.dataset.l!=look){deco.dataset.l=look;deco.innerHTML=scene(look)}
 nav.innerHTML=['Today','Goals','Insights','Journey','Collection','Setup'].map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
-let h=`<small style="text-align:right">${col?'● Synced to your account':'○ Saved on this device only'}</small>`+(msg?`<div class="note">${msg}</div>`:'');
+if(sb&&!ready){msg||='Your data has not loaded, so taps are off. Refresh to try again.'}let h=`<small style="text-align:right">${col?'● Synced to your account':'○ Saved on this device only'}</small>`+(msg?`<div class="note">${msg}</div>`:'');
 if(tab=='Today')h+=todayTab(r,d);
 if(tab=='Insights')h+=preview();
 if(tab=='Goals')h+=goals();
@@ -267,5 +267,5 @@ const{data,error}=await sb.from('bloom').select('key,data');if(error){msg='Could
 col={doc:key=>({set:async body=>{const{error}=await sb.from('bloom').upsert({user_id:uid,key,data:body});if(error)throw error}})};
 S={};data.forEach(r=>S[r.key]=r.data);ready=true;msg='';draw()}
 (async()=>{if(SUPABASE_URL&&window.supabase){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&document.activeElement?.tagName!='INPUT')q.then(pull)})}
-else{try{S=JSON.parse(localStorage.getItem('bloom'))||{}}catch(e){}ready=true;if(SUPABASE_URL)msg='Could not reach the sync library. Saving on this device only.';draw()}cover()})();
+else{try{S=JSON.parse(localStorage.getItem('bloom'))||{}}catch(e){}ready=true;if(SUPABASE_URL)msg='Could not reach the sync library. Saving on this device only.';draw()}cover();let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000){away=0;cover()}})})();
 </script></body></html>
